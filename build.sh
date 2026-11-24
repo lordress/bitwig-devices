@@ -2,7 +2,12 @@
 # Regenerate the DSP, build the device, install it, and run the preflight.
 set -e
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-DEVKIT="$HERE/../ress-vocal/devkit"
+DEVKIT="${DEVKIT:-$HERE/../devkit}"
+if [ ! -d "$DEVKIT" ]; then
+  echo "Set DEVKIT to the Bitwig device devkit checkout (the directory holding .venv, build.py and scripts/)." >&2
+  echo "  DEVKIT=~/path/to/devkit ./build.sh" >&2
+  exit 1
+fi
 PY="$DEVKIT/.venv/bin/python"
 INPUTS="$DEVKIT/local/host-tools/macos-arm64-bitwig-6.1.7/compiler-inputs.json"
 DEST="${DEST:-$HOME/Documents/Bitwig Devices}"

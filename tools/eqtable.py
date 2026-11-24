@@ -12,9 +12,9 @@ from __future__ import annotations
 import math
 
 RATES = (44100, 48000, 96000)
-STEPS = 51          # -30 .. +20 dB
+STEPS = 61          # -30 .. +30 dB
 GAIN_MIN = -30.0
-GAIN_MAX = 20.0
+GAIN_MAX = 30.0
 
 BANDS = (
     ("low", 100.0, 0.707),

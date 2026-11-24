@@ -11,21 +11,25 @@ UUID = "8dd21e55-6502-4be5-ab1d-a7320f6df05b"
 
 # Widget geometry by parameter, derived from the panel columns.
 KNOB_SIZE = {}
+from panel_spec import PANEL as _PANEL
+for _n in _PANEL.nodes:
+    if _n.kind == "knob" and _n.param:
+        KNOB_SIZE[_n.param] = _n.size
 for key, _title, _p, _mn, _mx, _d, _u in PARAMS:
-    KNOB_SIZE[key] = 1
+    KNOB_SIZE.setdefault(key, 1)
 
 controls = []
 for key, title, preset, minimum, maximum, default, unit in PARAMS:
-    if key in ("model", "gate_on"):
+    if key == "model":
         states = [i / (len(INDEXED[key]) - 1) for i in range(len(INDEXED[key]))]
         controls.append({
-            "parameter": "GATE_ON" if key == "gate_on" else key.upper(),
+            "parameter": key.upper(),
             "widgetClass": 1712,
             "drawOwners": ["native"],
             "inputOwner": "native",
             "gestures": ["select"],
             "statesNormalized": states,
-            "defaultNormalized": states[-1] if key == "gate_on" else states[0],
+            "defaultNormalized": states[0],
         })
         continue
     controls.append({
@@ -38,16 +42,6 @@ for key, title, preset, minimum, maximum, default, unit in PARAMS:
         "defaultNormalized": (default - minimum) / (maximum - minimum),
     })
 
-states_gate = [i / (len(INDEXED["gate_on"]) - 1) for i in range(len(INDEXED["gate_on"]))]
-controls.append({
-    "parameter": "GATE_ON",
-    "widgetClass": 1712,
-    "drawOwners": ["native"],
-    "inputOwner": "native",
-    "gestures": ["select"],
-    "statesNormalized": states_gate,
-    "defaultNormalized": states_gate[-1],
-})
 
 project = {
     "schemaVersion": 1,
@@ -67,7 +61,7 @@ project = {
     "output": {"path": "build/macos-6.1.7/Ress-Amp.bwdevice", "libraryPath": "Ress-Amp.bwdevice"},
     "preflight": {
         "profile": "bitwig-6.1.3-hybrid",
-        "expectedNitroInputs": 1 + len(PARAMS) + 1 + len(TOGGLES),  # gate_on is its own switch
+        "expectedNitroInputs": 1 + len(PARAMS) + len(TOGGLES),
         "expectedNitroOutputs": 2,
         "maxDrawingVectors": 1,
         "requiredAudioInputSourceClassId": 1371,

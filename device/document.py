@@ -1,4 +1,4 @@
-"""Build the Ress Vocal device document from the panel specification."""
+"""Build the device document from the panel specification."""
 from __future__ import annotations
 
 import hashlib
@@ -129,7 +129,7 @@ def button_group(model, x, y, w, h, tooltip="", wrap=2):
         "data_model#6220": model, "attribute_id#11012": v("Int16", 457),
         "is_horizontal#6255": v("Bool", True), "break_count#6256": v("Int16", wrap),
         "label_style#6257": v("Byte", 0), "button_style#7548": v("Byte", 0),
-        "color#10143": v("Int16", 0),
+        "color#10143": v("Int16", 2),
     })
 
 
@@ -152,7 +152,7 @@ def knob(model, x, y, w, h, title, size, tooltip=""):
         "data_model#6220": model, "title#6241": v("String", title),
         "knob_size#6223": v("Byte", size), "show_value_popup#10569": v("Bool", True),
         "attribute_id#11012": v("Int16", 712), "knob_style#7055": v("Byte", 3),
-        "label_color#7056": v("Int16", 6), "pie_color#7057": v("Byte", 6),
+        "label_color#7056": v("Int16", 6), "pie_color#7057": v("Byte", 2),
     })
 
 
@@ -221,6 +221,38 @@ def metadata(project, revision):
     return {**obj(4, "meta", fields), "wide_names": [False] * len(fields)}
 
 
+
+def chain_slot(wire, ref, source=None, name="FX"):
+    """A nested device chain: container, slot, and the chain the slot must have."""
+    chain = obj(138, "device_chain", {"settings#6194": settings()})
+    slot = obj(587, "nested_device_chain_slot", {
+        "settings#6194": settings([wire(source, 0)] if source is not None else []),
+        "name#835": v("String", name),
+        "must_have_device_chain#2270": v("Bool", True),
+        "tooltip_text#2315": v("String", "Drop effects here"),
+        "should_devices_in_slot_determine_device_type#5361": v("Bool", False),
+        "sends_access_mode#12052": v("Byte", 0),
+    })
+    container = obj(397, "nested_device_chain_container", {
+        "settings#6194": settings([wire(slot)]),
+        "preset_identifier#836": v("String", "CHAIN"),
+        "show_mixer_as_subtrack#1373": v("Bool", False),
+        "subtrack_sends_count#1374": v("Byte", 0),
+        "has_volume_and_pan#2079": v("Bool", False),
+        "has_solo#2220": v("Bool", False),
+        "suggest_note_input_devices#2434": v("Bool", False),
+        "suggest_audio_input_devices#2435": v("Bool", True),
+    })
+    item = obj(4730, "nested_device_chain_slot_panel_item", {
+        "layout_settings#6226": v("Object", grid_layout(58, 2, 11, 8)),
+        "is_visible#6309": v("Bool", True), "is_enabled#6310": v("Bool", True),
+        "tooltip_text#6867": v("String", "Effects chain"),
+        "title#13787": v("String", name),
+        "device_chain#13788": ref(slot),
+    })
+    return container, slot, item, chain
+
+
 def document(project, binary, shader):
     bindings = []
 
@@ -263,9 +295,6 @@ def document(project, binary, shader):
             atom = decimal_atom(key, title, preset, minimum, maximum, default, unit)
         params[key] = atom
         param_atoms.append(atom)
-    gate_atom = indexed_atom("gate_on", "Gate", "GATE_ON", INDEXED["gate_on"], 1)
-    params["gate_on"] = gate_atom
-    param_atoms.append(gate_atom)
 
     toggles = {}
     toggle_atoms = []
@@ -283,9 +312,6 @@ def document(project, binary, shader):
         port_inputs.append(nitro_port("p_" + key, index, 1, output=False, kind=kind))
         connections.append(wire(params[key]))
         index += 1
-    port_inputs.append(nitro_port("gate_on", index, 1, output=False, kind=3))
-    connections.append(wire(gate_atom))
-    index += 1
     for key, *_rest in TOGGLES:
         port_inputs.append(nitro_port(key, index, 1, output=False, kind=3))
         connections.append(wire(toggles[key]))
@@ -313,16 +339,28 @@ def document(project, binary, shader):
 
     # The face of the device is described once, in panel_spec.py; this binds its
     # widgets to the atoms built above.
-    items = bwui_emit.items(PANEL, lambda key: ref(params[key]),
+    items = bwui_emit.items(PANEL, lambda key: ref(params[key] if key in params else toggles[key]),
                             display=lambda: ref(drawing))
+    chain_container, chain_slot_obj, chain_item, chain_obj = chain_slot(wire, ref, dsp)
+    # the layout may declare the FX slot itself; bind that one instead of adding a second
+    bound = False
+    for item in items:
+        if item.get("class_id") == 4730:
+            item["fields"]["device_chain#13788"] = ref(chain_slot_obj)
+            item["fields"]["title#13787"] = v("String", "FX")
+            bound = True
+            break
+    if not bound:
+        items.insert(1, chain_item)
     output_proxy = proxy(output=True)
-    output_proxy["fields"]["settings#6194"] = settings([wire(dsp, 0)])
+    output_proxy["fields"]["settings#6194"] = settings([wire(chain_slot_obj, 0)])
     panel = main_panel(items)
 
     identity = project["identity"]
     body = obj(151, "device_contents", {
         "child_components#173": v("ObjectList", owned(
             audio_source, compensation, *param_atoms, *toggle_atoms, dsp, drawing,
+            chain_obj, chain_slot_obj,
         )),
         "panels#6213": v("ObjectList", owned(panel)),
         "proxy_in_ports#177": v("ObjectList", [ref(input_proxy, list_entry=True), *owned(proxy(note=True))]),

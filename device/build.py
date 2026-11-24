@@ -1,4 +1,4 @@
-"""Compile Ress Vocal's Nitro source and write the Bitwig device document."""
+"""Compile the device's Nitro source and write the Bitwig device document."""
 from __future__ import annotations
 
 import argparse
@@ -9,8 +9,10 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
+import os
+
 WS = HERE.parents[1]                                  # workspace root (holds bwui)
-ROOT = HERE.parent.parent / "ress-vocal" / "devkit"  # the shared device devkit
+ROOT = Path(os.environ.get("DEVKIT", HERE.parent / "devkit")).expanduser().resolve()
 sys.path[:0] = [str(WS), str(ROOT), str(ROOT / "scripts"), str(HERE)]
 
 import compiler_profiles  # noqa: E402

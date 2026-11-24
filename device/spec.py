@@ -10,10 +10,10 @@ PARAMS = [
     ("model",    "Amp",      "MODEL",     1.0,   4.0,   1.0, 0),
     ("input",    "In",       "INPUT",   -24.0,  24.0,   0.0, 0),
     ("gate",     "Gate",     "GATE",    -90.0,   0.0, -60.0, 0),
-    ("bass",     "Bass",     "BASS",    -30.0,  20.0,   0.0, 0),
-    ("mid",      "Mid",      "MID",     -30.0,  20.0,   0.0, 0),
-    ("treble",   "Treb",     "TREBLE",  -30.0,  20.0,   0.0, 0),
-    ("output",   "Out",      "OUTPUT",  -24.0,  12.0,   0.0, 0),
+    ("bass",     "Bass",     "BASS",    -30.0,  30.0,   0.0, 0),
+    ("mid",      "Mid",      "MID",     -30.0,  30.0,   0.0, 0),
+    ("treble",   "Treb",     "TREBLE",  -30.0,  30.0,   0.0, 0),
+    ("output",   "Out",      "OUTPUT",  -24.0,  24.0,   0.0, 0),
     ("presence", "Press",    "PRESENCE", -10.0, 10.0,   0.0, 0),
     ("depth",    "Depth",    "DEPTH",   -10.0,  10.0,   0.0, 0),
 ]
@@ -21,15 +21,15 @@ PARAMS = [
 # parameters that are a choice, not a number: key -> item names
 INDEXED = {
     "model": ["DZL", "FNDR", "5150", "VX"],
-    "gate_on": ["Off", "On"],
 }
 
 # key, panel title, preset id, default
 TOGGLES = [
+    ("gate_on", "Gate", "GATE_ON", True),
     ("cab_on", "Cab", "CAB_ON", True),
 ]
 
-PANEL_WIDTH = 87
+PANEL_WIDTH = 71
 PANEL_HEIGHT = 53
 
 # The four bakes, in panel order. Index is the `model` parameter's value.

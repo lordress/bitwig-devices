@@ -21,7 +21,7 @@ each one to its parameter.
 
 ```sh
 cd device
-PY=../../ress-vocal/devkit/.venv/bin/python      # bwui is on this venv's path
+PY=python3   # any Python 3 with the bwui toolkit on its path
 "$PY" -m bwui check   panel_spec.py              # bounds, collisions, duplicate widgets
 "$PY" -m bwui preview panel_spec.py --png /tmp/panel.png
 "$PY" -m bwui edit    panel_spec.py -o /tmp/panel-editor.html   # drag widgets, snap, undo

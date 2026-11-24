@@ -12,16 +12,22 @@ Everything below describes Ress-Amp.
 
 # Ress-Amp
 
+![Ress-Amp in Bitwig](assets/ress-amp.png)
+
 A native Bitwig device that plays four NAM captures with no plug-in in the chain:
 the four models are compiled into the device itself.
 
 - **One device, four captures.** A four-way switch in the middle of the panel
   picks the amp; the DSP runs the selected model with its weights baked in.
 - **Real tone stack.** Bass / Mid / Treb are biquads — 100 Hz low shelf,
-  800 Hz bell, 3.2 kHz high shelf — with +20 dB boost and −30 dB cut. The
-  coefficients are baked as tables, so nothing is computed with trig at run time.
+  800 Hz bell, 3.2 kHz high shelf — spanning **−30 … +30 dB**. The coefficients
+  are baked as tables (1 dB steps, 44.1/48/96 kHz), so nothing is computed with
+  trig at run time.
+- **Built-in FX chain.** A `nested_device_chain_slot` in the top-right column
+  hosts effects *inside* the device; the NAM output runs through it.
 - **Input and output metering** on the device's own display (left = in, right = out).
-- **Noise gate** with threshold and an Off/On switch.
+- **Noise gate** with a threshold knob and an on/off button.
+- **Output** trim, −24 … +24 dB.
 - **Cab** filter and a post EQ (Press / Depth).
 
 ## Install with Patchbay
@@ -86,17 +92,24 @@ That runs `tools/nam4nitro.py` (bake the captures into Nitro), then
 from the spec) and `device/build.py` (compile and package), copies the result to `~/Documents/Bitwig Devices` and runs Bitwig's own
 preflight.
 
-Building needs the Bitwig Device Blueprints devkit with compiler inputs taken
-from an installed Bitwig 6.1.7, which is not included here — `build.sh` points at
-a sibling `ress-vocal/devkit`. The prebuilt `.bwdevice` needs none of that.
+Building needs a Bitwig device devkit (compiler, document codec, preflight) with
+compiler inputs taken from an installed Bitwig 6.1.7; it is not included here.
+Point `build.sh` at it:
+
+```sh
+DEVKIT=~/path/to/devkit ./build.sh
+```
+
+The prebuilt `.bwdevice` needs none of that — cloning the repository is enough to
+install the device.
 
 ## Editing the panel
 
 See [EDITING.md](EDITING.md): the face — sections, meters, widgets and their
 coordinates — lives in `device/panel_spec.py`; custom drawing in
 `device/panel_body.sksl`; parameters in `device/spec.py`. `panel.sksl` is
-generated, and `../../ress-vocal/devkit/.venv/bin/python -m bwui preview device/panel_spec.py`
-shows the panel without building it.
+generated. With the devkit's Python on the path, `python -m bwui preview
+device/panel_spec.py --png /tmp/panel.png` renders the panel without building it.
 
 ## Licence
 

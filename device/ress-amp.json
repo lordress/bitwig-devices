@@ -109,7 +109,7 @@
             "native"
           ],
           "inputOwner": "native",
-          "knobSize": 1,
+          "knobSize": 2,
           "gestures": [
             "drag",
             "reset"
@@ -137,12 +137,12 @@
             "native"
           ],
           "inputOwner": "native",
-          "knobSize": 1,
+          "knobSize": 2,
           "gestures": [
             "drag",
             "reset"
           ],
-          "defaultNormalized": 0.6
+          "defaultNormalized": 0.5
         },
         {
           "parameter": "MID",
@@ -151,12 +151,12 @@
             "native"
           ],
           "inputOwner": "native",
-          "knobSize": 1,
+          "knobSize": 2,
           "gestures": [
             "drag",
             "reset"
           ],
-          "defaultNormalized": 0.6
+          "defaultNormalized": 0.5
         },
         {
           "parameter": "TREBLE",
@@ -165,12 +165,12 @@
             "native"
           ],
           "inputOwner": "native",
-          "knobSize": 1,
+          "knobSize": 2,
           "gestures": [
             "drag",
             "reset"
           ],
-          "defaultNormalized": 0.6
+          "defaultNormalized": 0.5
         },
         {
           "parameter": "OUTPUT",
@@ -179,12 +179,12 @@
             "native"
           ],
           "inputOwner": "native",
-          "knobSize": 1,
+          "knobSize": 2,
           "gestures": [
             "drag",
             "reset"
           ],
-          "defaultNormalized": 0.6666666666666666
+          "defaultNormalized": 0.5
         },
         {
           "parameter": "PRESENCE",
@@ -213,22 +213,6 @@
             "reset"
           ],
           "defaultNormalized": 0.5
-        },
-        {
-          "parameter": "GATE_ON",
-          "widgetClass": 1712,
-          "drawOwners": [
-            "native"
-          ],
-          "inputOwner": "native",
-          "gestures": [
-            "select"
-          ],
-          "statesNormalized": [
-            0.0,
-            1.0
-          ],
-          "defaultNormalized": 1.0
         }
       ]
     }

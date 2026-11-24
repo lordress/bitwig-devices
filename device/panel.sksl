@@ -7,7 +7,7 @@
 // generated block, change the spec and regenerate.
 uniform float4 audioLow;          // lanes: (in, out, gate, model) by convention
 
-const float W = 469.0;
+const float W = 382.7471;
 const float H = 285.7126;
 
 float inBox(float2 p, float2 a, float2 b)
@@ -46,27 +46,19 @@ float3 meterBar(float3 color, float2 p, float2 a, float2 b, float level, float s
 half4 main(float2 fragCoord)
 {
     float2 p = fragCoord / iResolution.xy * float2(W, H);
-    float3 color = mix(float3(0.118, 0.133, 0.157), float3(0.086, 0.098, 0.118), clamp(p.y / H, 0.0, 1.0));
+    float3 color = mix(float3(0.243, 0.243, 0.243), float3(0.212, 0.212, 0.212), clamp(p.y / H, 0.0, 1.0));
 
     // ---- sections ----------------------------------------------------
-    color = mix(color, float3(0.071, 0.078, 0.094), inBox(p, float2(2.8032, 3.8814), float2(66.7921, 196.5487)));
-    color = mix(color, float3(0.071, 0.078, 0.094), inBox(p, float2(70.8352, 3.8814), float2(303.8797, 196.5487)));
-    color = mix(color, float3(0.071, 0.078, 0.094), inBox(p, float2(308.8392, 4.9056), float2(372.828, 197.9503)));
-    color = mix(color, float3(0.098, 0.11, 0.13), inBox(p, float2(1.779, 199.9449), float2(373.7445, 282.9633)));
-    color = mix(color, float3(0.098, 0.11, 0.13), inBox(p, float2(377.8415, 5.876), float2(465.8733, 282.9094)));
+    color = mix(color, float3(0.145, 0.145, 0.145), inBox(p, float2(5.9299, 3.7736), float2(304.0414, 192.4517)));
+    color = mix(color, float3(0.145, 0.145, 0.145), inBox(p, float2(307.2759, 5.3908), float2(377.3563, 194.069)));
 
     // section edges
-    color -= float3(0.02, 0.02, 0.02) * frame(p, float2(2.8032, 3.8814), float2(66.7921, 196.5487), 0.66);
-    color -= float3(0.02, 0.02, 0.02) * frame(p, float2(70.8352, 3.8814), float2(303.8797, 196.5487), 0.66);
-    color -= float3(0.02, 0.02, 0.02) * frame(p, float2(308.8392, 4.9056), float2(372.828, 197.9503), 0.66);
-    color -= float3(0.02, 0.02, 0.02) * frame(p, float2(1.779, 199.9449), float2(373.7445, 282.9633), 0.66);
-    color -= float3(0.02, 0.02, 0.02) * frame(p, float2(377.8415, 5.876), float2(465.8733, 282.9094), 0.66);
+    color -= float3(0.106, 0.106, 0.106) * frame(p, float2(5.9299, 3.7736), float2(304.0414, 192.4517), 0.66);
+    color -= float3(0.106, 0.106, 0.106) * frame(p, float2(307.2759, 5.3908), float2(377.3563, 194.069), 0.66);
 
     // ---- meters ------------------------------------------------------
-    color = meterBar(color, p, float2(20.8085, 10.0269), float2(33.8003, 189.1633), audioLow.x, 22.0);
-    color = meterBar(color, p, float2(35.7949, 10.0269), float2(48.7868, 189.1633), audioLow.x, 22.0);
-    color = meterBar(color, p, float2(326.8445, 10.0269), float2(339.8363, 189.1633), audioLow.y, 22.0);
-    color = meterBar(color, p, float2(341.8848, 10.0269), float2(354.8767, 189.1633), audioLow.y, 22.0);
+    color = meterBar(color, p, float2(16.1724, 13.477), float2(40.431, 180.592), audioLow.x, 22.0);
+    color = meterBar(color, p, float2(272.2356, 13.477), float2(296.4943, 180.592), audioLow.y, 22.0);
 
     // ---- custom drawing ----------------------------------------------
     // Ress-Amp: the parts of the face the panel spec cannot describe.
