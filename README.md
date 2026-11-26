@@ -5,8 +5,10 @@ Native Bitwig devices, installed through Patchbay's **Framework: Nitro Devices**
 | Device | What it is |
 | --- | --- |
 | [Ress-Amp](Bitwig-6.1.7/Ress-Amp.bwdevice) | four NAM captures compiled into one device |
+| [Ress-Keymap](Bitwig-6.1.7/Ress-Keymap.bwdevice) | 72-note MIDI key remapper in six octave pages |
 
-Everything below describes Ress-Amp.
+Sections below describe each device; Ress-Amp comes first, Ress-Keymap after the
+captures list.
 
 ---
 
@@ -110,6 +112,25 @@ coordinates — lives in `device/panel_spec.py`; custom drawing in
 `device/panel_body.sksl`; parameters in `device/spec.py`. `panel.sksl` is
 generated. With the devkit's Python on the path, `python -m bwui preview
 device/panel_spec.py --png /tmp/panel.png` renders the panel without building it.
+
+# Ress-Keymap
+
+A native Note FX device that remaps MIDI keys: pick a page, and each chromatic key
+of that octave sends a note you choose.
+
+- **72 mappable notes.** Six pages, one per octave from −1 to 4, twelve slots each.
+  Every page keeps its own twelve destinations, and all 72 mappings are live at
+  once — the page selector chooses what is on screen, not what is active.
+- **Fixed origins, editable destinations.** The origins follow the page
+  (`C-1 … B-1`, `C0 … B0`, …), so only the destination is a parameter. Origins are
+  drawn on the panel, so they move with the page.
+- **MIDI detect.** The box at the top shows the key being pressed in amber and the
+  note it produced in teal, with a held-note bar.
+- **Presets.** All 73 parameters (page + 72 destinations) are native, so Bitwig's
+  own preset workflow stores the whole map.
+
+Pages are driven by per-item visibility expressions (`OCTAVE==0`, …), so the six
+rows of choosers share one set of rectangles in a 160 × 53 panel.
 
 ## Licence
 
