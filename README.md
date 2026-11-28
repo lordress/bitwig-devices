@@ -132,6 +132,8 @@ of that octave sends a note you choose.
 Pages are driven by per-item visibility expressions (`OCTAVE==0`, …), so the six
 rows of choosers share one set of rectangles in a 160 × 53 panel.
 
+Sources and build notes: [Ress-Keymap/](Ress-Keymap/README.md).
+
 ## Licence
 
 MIT for this device's code and packaging. Neural Amp Modeler and Bitwig Studio

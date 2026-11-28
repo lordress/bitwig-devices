@@ -1,0 +1,401 @@
+// Ress-Keymap: 72 mappable notes across six pages, Note FX for Bitwig 6.1.7.
+// Page p maps one chromatic octave: (p + 1) * 12 .. (p + 1) * 12 + 11.
+// All pages are live; the page parameter only selects what the panel shows.
+component keymap
+{
+    value_inport i32 octave;
+    value_inport i32 dst_p1_01;
+    value_inport i32 dst_p1_02;
+    value_inport i32 dst_p1_03;
+    value_inport i32 dst_p1_04;
+    value_inport i32 dst_p1_05;
+    value_inport i32 dst_p1_06;
+    value_inport i32 dst_p1_07;
+    value_inport i32 dst_p1_08;
+    value_inport i32 dst_p1_09;
+    value_inport i32 dst_p1_10;
+    value_inport i32 dst_p1_11;
+    value_inport i32 dst_p1_12;
+    value_inport i32 dst_p2_01;
+    value_inport i32 dst_p2_02;
+    value_inport i32 dst_p2_03;
+    value_inport i32 dst_p2_04;
+    value_inport i32 dst_p2_05;
+    value_inport i32 dst_p2_06;
+    value_inport i32 dst_p2_07;
+    value_inport i32 dst_p2_08;
+    value_inport i32 dst_p2_09;
+    value_inport i32 dst_p2_10;
+    value_inport i32 dst_p2_11;
+    value_inport i32 dst_p2_12;
+    value_inport i32 dst_p3_01;
+    value_inport i32 dst_p3_02;
+    value_inport i32 dst_p3_03;
+    value_inport i32 dst_p3_04;
+    value_inport i32 dst_p3_05;
+    value_inport i32 dst_p3_06;
+    value_inport i32 dst_p3_07;
+    value_inport i32 dst_p3_08;
+    value_inport i32 dst_p3_09;
+    value_inport i32 dst_p3_10;
+    value_inport i32 dst_p3_11;
+    value_inport i32 dst_p3_12;
+    value_inport i32 dst_p4_01;
+    value_inport i32 dst_p4_02;
+    value_inport i32 dst_p4_03;
+    value_inport i32 dst_p4_04;
+    value_inport i32 dst_p4_05;
+    value_inport i32 dst_p4_06;
+    value_inport i32 dst_p4_07;
+    value_inport i32 dst_p4_08;
+    value_inport i32 dst_p4_09;
+    value_inport i32 dst_p4_10;
+    value_inport i32 dst_p4_11;
+    value_inport i32 dst_p4_12;
+    value_inport i32 dst_p5_01;
+    value_inport i32 dst_p5_02;
+    value_inport i32 dst_p5_03;
+    value_inport i32 dst_p5_04;
+    value_inport i32 dst_p5_05;
+    value_inport i32 dst_p5_06;
+    value_inport i32 dst_p5_07;
+    value_inport i32 dst_p5_08;
+    value_inport i32 dst_p5_09;
+    value_inport i32 dst_p5_10;
+    value_inport i32 dst_p5_11;
+    value_inport i32 dst_p5_12;
+    value_inport i32 dst_p6_01;
+    value_inport i32 dst_p6_02;
+    value_inport i32 dst_p6_03;
+    value_inport i32 dst_p6_04;
+    value_inport i32 dst_p6_05;
+    value_inport i32 dst_p6_06;
+    value_inport i32 dst_p6_07;
+    value_inport i32 dst_p6_08;
+    value_inport i32 dst_p6_09;
+    value_inport i32 dst_p6_10;
+    value_inport i32 dst_p6_11;
+    value_inport i32 dst_p6_12;
+
+    audio_outport f32<4> ui_state;
+    audio_outport f32<4> ui_map;
+    event_outport NoteEvent note_out;
+
+    i32[128] map;
+    i32[128] sent;
+    i32[64] q_type;
+    i32[64] q_key;
+    i32[64] q_ch;
+    f32[64] q_vel;
+    i32 q_count = 0;
+    i32 state_magic = 0;
+    i32 last_in = -1;
+    i32 last_out = -1;
+    i32 held = 0;
+
+    i32 key_of(i32 k)
+    {
+        if ((k < 0))
+        {
+            k = 0;
+        }
+        if ((k > 127))
+        {
+            k = 127;
+        }
+        return k;
+    }
+
+    i32 page_base()
+    {
+        i32 base = ((octave + 1) * 12);
+        if ((base < 0))
+        {
+            base = 0;
+        }
+        if ((base > 72))
+        {
+            base = 72;
+        }
+        return base;
+    }
+
+    void clear_map()
+    {
+        for (i32 k = 0; (k < 128); ++k)
+        {
+            map[k] = k;
+        }
+    }
+
+    void reset_sent()
+    {
+        for (i32 k = 0; (k < 128); ++k)
+        {
+            sent[k] = -1;
+        }
+    }
+
+    void reset_queues()
+    {
+        q_count = 0;
+        for (i32 i = 0; (i < 64); ++i)
+        {
+            q_type[i] = 0;
+            q_key[i] = 0;
+            q_ch[i] = 0;
+            q_vel[i] = 0.0;
+        }
+    }
+
+    void push(i32 kind, i32 key, i32 channel, f32 velocity)
+    {
+        if ((q_count < 64))
+        {
+            q_type[q_count] = kind;
+            q_key[q_count] = key;
+            q_ch[q_count] = channel;
+            q_vel[q_count] = velocity;
+            q_count = (q_count + 1);
+        }
+    }
+
+    event_inport NoteEvent note_thru
+    {
+        if (state_magic != 7717)
+        {
+            clear_map();
+            reset_queues();
+            reset_sent();
+            state_magic = 7717;
+        }
+        i32 incoming = note_thru.key;
+        if (((incoming >= 0) && (incoming < 128)))
+        {
+            if (((note_thru.type == note_thru.NOTE_ON) && (note_thru.v > 0.0)))
+            {
+                i32 outgoing = map[incoming];
+                sent[incoming] = outgoing;
+                last_in = incoming;
+                last_out = outgoing;
+                held++;
+                push(1, outgoing, note_thru.channel, note_thru.v);
+            }
+            if (((note_thru.type == note_thru.NOTE_OFF) || ((note_thru.type == note_thru.NOTE_ON) && (note_thru.v <= 0.0))))
+            {
+                i32 outgoing = sent[incoming];
+                if ((outgoing < 0))
+                {
+                    outgoing = map[incoming];
+                }
+                sent[incoming] = -1;
+                if ((held > 0))
+                {
+                    held--;
+                }
+                push(0, outgoing, note_thru.channel, 0.0);
+            }
+        }
+    }
+
+    process
+    {
+        if (state_magic != 7717)
+        {
+            clear_map();
+            reset_queues();
+            reset_sent();
+            state_magic = 7717;
+        }
+        clear_map();
+        map[12] = key_of(dst_p1_01);
+        map[13] = key_of(dst_p1_02);
+        map[14] = key_of(dst_p1_03);
+        map[15] = key_of(dst_p1_04);
+        map[16] = key_of(dst_p1_05);
+        map[17] = key_of(dst_p1_06);
+        map[18] = key_of(dst_p1_07);
+        map[19] = key_of(dst_p1_08);
+        map[20] = key_of(dst_p1_09);
+        map[21] = key_of(dst_p1_10);
+        map[22] = key_of(dst_p1_11);
+        map[23] = key_of(dst_p1_12);
+        map[24] = key_of(dst_p2_01);
+        map[25] = key_of(dst_p2_02);
+        map[26] = key_of(dst_p2_03);
+        map[27] = key_of(dst_p2_04);
+        map[28] = key_of(dst_p2_05);
+        map[29] = key_of(dst_p2_06);
+        map[30] = key_of(dst_p2_07);
+        map[31] = key_of(dst_p2_08);
+        map[32] = key_of(dst_p2_09);
+        map[33] = key_of(dst_p2_10);
+        map[34] = key_of(dst_p2_11);
+        map[35] = key_of(dst_p2_12);
+        map[36] = key_of(dst_p3_01);
+        map[37] = key_of(dst_p3_02);
+        map[38] = key_of(dst_p3_03);
+        map[39] = key_of(dst_p3_04);
+        map[40] = key_of(dst_p3_05);
+        map[41] = key_of(dst_p3_06);
+        map[42] = key_of(dst_p3_07);
+        map[43] = key_of(dst_p3_08);
+        map[44] = key_of(dst_p3_09);
+        map[45] = key_of(dst_p3_10);
+        map[46] = key_of(dst_p3_11);
+        map[47] = key_of(dst_p3_12);
+        map[48] = key_of(dst_p4_01);
+        map[49] = key_of(dst_p4_02);
+        map[50] = key_of(dst_p4_03);
+        map[51] = key_of(dst_p4_04);
+        map[52] = key_of(dst_p4_05);
+        map[53] = key_of(dst_p4_06);
+        map[54] = key_of(dst_p4_07);
+        map[55] = key_of(dst_p4_08);
+        map[56] = key_of(dst_p4_09);
+        map[57] = key_of(dst_p4_10);
+        map[58] = key_of(dst_p4_11);
+        map[59] = key_of(dst_p4_12);
+        map[60] = key_of(dst_p5_01);
+        map[61] = key_of(dst_p5_02);
+        map[62] = key_of(dst_p5_03);
+        map[63] = key_of(dst_p5_04);
+        map[64] = key_of(dst_p5_05);
+        map[65] = key_of(dst_p5_06);
+        map[66] = key_of(dst_p5_07);
+        map[67] = key_of(dst_p5_08);
+        map[68] = key_of(dst_p5_09);
+        map[69] = key_of(dst_p5_10);
+        map[70] = key_of(dst_p5_11);
+        map[71] = key_of(dst_p5_12);
+        map[72] = key_of(dst_p6_01);
+        map[73] = key_of(dst_p6_02);
+        map[74] = key_of(dst_p6_03);
+        map[75] = key_of(dst_p6_04);
+        map[76] = key_of(dst_p6_05);
+        map[77] = key_of(dst_p6_06);
+        map[78] = key_of(dst_p6_07);
+        map[79] = key_of(dst_p6_08);
+        map[80] = key_of(dst_p6_09);
+        map[81] = key_of(dst_p6_10);
+        map[82] = key_of(dst_p6_11);
+        map[83] = key_of(dst_p6_12);
+        for (i32 i = 0; (i < q_count); ++i)
+        {
+            if ((q_type[i] == 1))
+            {
+                send_emplace note_out note
+                {
+                    note.type = note.NOTE_ON;
+                    note.channel = q_ch[i];
+                    note.key = q_key[i];
+                    note.v = q_vel[i];
+                }
+            }
+            else
+            {
+                send_emplace note_out note
+                {
+                    note.type = note.NOTE_OFF;
+                    note.channel = q_ch[i];
+                    note.key = q_key[i];
+                    note.v = 0.0;
+                }
+            }
+        }
+        q_count = 0;
+        i32 bits = 0;
+        if (octave == 0)
+        {
+            if (((key_of(dst_p1_01) != 12))) { bits = (bits | (1 << 0)); }
+            if (((key_of(dst_p1_02) != 13))) { bits = (bits | (1 << 1)); }
+            if (((key_of(dst_p1_03) != 14))) { bits = (bits | (1 << 2)); }
+            if (((key_of(dst_p1_04) != 15))) { bits = (bits | (1 << 3)); }
+            if (((key_of(dst_p1_05) != 16))) { bits = (bits | (1 << 4)); }
+            if (((key_of(dst_p1_06) != 17))) { bits = (bits | (1 << 5)); }
+            if (((key_of(dst_p1_07) != 18))) { bits = (bits | (1 << 6)); }
+            if (((key_of(dst_p1_08) != 19))) { bits = (bits | (1 << 7)); }
+            if (((key_of(dst_p1_09) != 20))) { bits = (bits | (1 << 8)); }
+            if (((key_of(dst_p1_10) != 21))) { bits = (bits | (1 << 9)); }
+            if (((key_of(dst_p1_11) != 22))) { bits = (bits | (1 << 10)); }
+            if (((key_of(dst_p1_12) != 23))) { bits = (bits | (1 << 11)); }
+        }
+        if (octave == 1)
+        {
+            if (((key_of(dst_p2_01) != 24))) { bits = (bits | (1 << 0)); }
+            if (((key_of(dst_p2_02) != 25))) { bits = (bits | (1 << 1)); }
+            if (((key_of(dst_p2_03) != 26))) { bits = (bits | (1 << 2)); }
+            if (((key_of(dst_p2_04) != 27))) { bits = (bits | (1 << 3)); }
+            if (((key_of(dst_p2_05) != 28))) { bits = (bits | (1 << 4)); }
+            if (((key_of(dst_p2_06) != 29))) { bits = (bits | (1 << 5)); }
+            if (((key_of(dst_p2_07) != 30))) { bits = (bits | (1 << 6)); }
+            if (((key_of(dst_p2_08) != 31))) { bits = (bits | (1 << 7)); }
+            if (((key_of(dst_p2_09) != 32))) { bits = (bits | (1 << 8)); }
+            if (((key_of(dst_p2_10) != 33))) { bits = (bits | (1 << 9)); }
+            if (((key_of(dst_p2_11) != 34))) { bits = (bits | (1 << 10)); }
+            if (((key_of(dst_p2_12) != 35))) { bits = (bits | (1 << 11)); }
+        }
+        if (octave == 2)
+        {
+            if (((key_of(dst_p3_01) != 36))) { bits = (bits | (1 << 0)); }
+            if (((key_of(dst_p3_02) != 37))) { bits = (bits | (1 << 1)); }
+            if (((key_of(dst_p3_03) != 38))) { bits = (bits | (1 << 2)); }
+            if (((key_of(dst_p3_04) != 39))) { bits = (bits | (1 << 3)); }
+            if (((key_of(dst_p3_05) != 40))) { bits = (bits | (1 << 4)); }
+            if (((key_of(dst_p3_06) != 41))) { bits = (bits | (1 << 5)); }
+            if (((key_of(dst_p3_07) != 42))) { bits = (bits | (1 << 6)); }
+            if (((key_of(dst_p3_08) != 43))) { bits = (bits | (1 << 7)); }
+            if (((key_of(dst_p3_09) != 44))) { bits = (bits | (1 << 8)); }
+            if (((key_of(dst_p3_10) != 45))) { bits = (bits | (1 << 9)); }
+            if (((key_of(dst_p3_11) != 46))) { bits = (bits | (1 << 10)); }
+            if (((key_of(dst_p3_12) != 47))) { bits = (bits | (1 << 11)); }
+        }
+        if (octave == 3)
+        {
+            if (((key_of(dst_p4_01) != 48))) { bits = (bits | (1 << 0)); }
+            if (((key_of(dst_p4_02) != 49))) { bits = (bits | (1 << 1)); }
+            if (((key_of(dst_p4_03) != 50))) { bits = (bits | (1 << 2)); }
+            if (((key_of(dst_p4_04) != 51))) { bits = (bits | (1 << 3)); }
+            if (((key_of(dst_p4_05) != 52))) { bits = (bits | (1 << 4)); }
+            if (((key_of(dst_p4_06) != 53))) { bits = (bits | (1 << 5)); }
+            if (((key_of(dst_p4_07) != 54))) { bits = (bits | (1 << 6)); }
+            if (((key_of(dst_p4_08) != 55))) { bits = (bits | (1 << 7)); }
+            if (((key_of(dst_p4_09) != 56))) { bits = (bits | (1 << 8)); }
+            if (((key_of(dst_p4_10) != 57))) { bits = (bits | (1 << 9)); }
+            if (((key_of(dst_p4_11) != 58))) { bits = (bits | (1 << 10)); }
+            if (((key_of(dst_p4_12) != 59))) { bits = (bits | (1 << 11)); }
+        }
+        if (octave == 4)
+        {
+            if (((key_of(dst_p5_01) != 60))) { bits = (bits | (1 << 0)); }
+            if (((key_of(dst_p5_02) != 61))) { bits = (bits | (1 << 1)); }
+            if (((key_of(dst_p5_03) != 62))) { bits = (bits | (1 << 2)); }
+            if (((key_of(dst_p5_04) != 63))) { bits = (bits | (1 << 3)); }
+            if (((key_of(dst_p5_05) != 64))) { bits = (bits | (1 << 4)); }
+            if (((key_of(dst_p5_06) != 65))) { bits = (bits | (1 << 5)); }
+            if (((key_of(dst_p5_07) != 66))) { bits = (bits | (1 << 6)); }
+            if (((key_of(dst_p5_08) != 67))) { bits = (bits | (1 << 7)); }
+            if (((key_of(dst_p5_09) != 68))) { bits = (bits | (1 << 8)); }
+            if (((key_of(dst_p5_10) != 69))) { bits = (bits | (1 << 9)); }
+            if (((key_of(dst_p5_11) != 70))) { bits = (bits | (1 << 10)); }
+            if (((key_of(dst_p5_12) != 71))) { bits = (bits | (1 << 11)); }
+        }
+        if (octave == 5)
+        {
+            if (((key_of(dst_p6_01) != 72))) { bits = (bits | (1 << 0)); }
+            if (((key_of(dst_p6_02) != 73))) { bits = (bits | (1 << 1)); }
+            if (((key_of(dst_p6_03) != 74))) { bits = (bits | (1 << 2)); }
+            if (((key_of(dst_p6_04) != 75))) { bits = (bits | (1 << 3)); }
+            if (((key_of(dst_p6_05) != 76))) { bits = (bits | (1 << 4)); }
+            if (((key_of(dst_p6_06) != 77))) { bits = (bits | (1 << 5)); }
+            if (((key_of(dst_p6_07) != 78))) { bits = (bits | (1 << 6)); }
+            if (((key_of(dst_p6_08) != 79))) { bits = (bits | (1 << 7)); }
+            if (((key_of(dst_p6_09) != 80))) { bits = (bits | (1 << 8)); }
+            if (((key_of(dst_p6_10) != 81))) { bits = (bits | (1 << 9)); }
+            if (((key_of(dst_p6_11) != 82))) { bits = (bits | (1 << 10)); }
+            if (((key_of(dst_p6_12) != 83))) { bits = (bits | (1 << 11)); }
+        }
+        ui_state = <cast(last_in, f32), cast(last_out, f32), cast(held, f32), cast(octave, f32)>;
+        ui_map = <cast(bits, f32), cast(page_base(), f32), 0.0, 0.0>;
+    }
+}
