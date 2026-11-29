@@ -6,6 +6,7 @@ Native Bitwig devices, installed through Patchbay's **Framework: Nitro Devices**
 | --- | --- |
 | [Ress-Amp](Bitwig-6.1.7/Ress-Amp.bwdevice) | four NAM captures compiled into one device |
 | [Ress-Keymap](Bitwig-6.1.7/Ress-Keymap.bwdevice) | 72-note MIDI key remapper in six octave pages |
+| [Poly Grid Quick View](Bitwig-6.1.7/Poly%20Grid%20Quick%20View.bwdevice) | three quick module panels for a Poly Grid patch |
 
 Sections below describe each device; Ress-Amp comes first, Ress-Keymap after the
 captures list.
